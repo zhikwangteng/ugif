@@ -1,0 +1,362 @@
+You are a senior full-stack engineer.
+
+Generate a production-ready MVP web application called:
+
+UGift
+
+UGift is a custom gift box ordering platform where users can select a gift box and choose items to place inside the box. The system automatically calculates if the items fit inside the selected gift box.
+Must support mandarin and english.
+Repository Name:
+ugift
+https://github.com/zhikwangteng/ugif.git
+
+-------------------------------------
+
+TECH STACK
+
+Frontend
+Next.js 14
+React
+TypeScript
+TailwindCSS
+shadcn/ui
+
+Backend
+Next.js API Routes
+
+Database
+PostgreSQL
+
+ORM
+Prisma
+
+Authentication
+NextAuth
+
+Deployment
+Vercel
+
+-------------------------------------
+
+PROJECT STRUCTURE
+
+Generate a clean scalable folder structure.
+
+/ugift
+  /app
+    /(auth)
+    /admin
+    /giftboxes
+    /items
+    /checkout
+    /orders
+  /components
+  /lib
+  /services
+  /hooks
+  /types
+  /utils
+  /prisma
+  /public
+  /styles
+
+-------------------------------------
+
+USER ROLES
+
+Two roles exist in the system:
+
+USER
+ADMIN
+
+-------------------------------------
+
+AUTHENTICATION FEATURES
+
+Implement:
+
+User registration
+User login
+Logout
+Session management
+Role-based access control
+
+Only ADMIN can access admin dashboard routes.
+
+-------------------------------------
+
+DATABASE MODELS (PRISMA)
+
+Create Prisma schema models:
+
+User
+id
+name
+email
+password
+role
+createdAt
+
+GiftBox
+id
+name
+width
+height
+price
+imageUrl
+createdAt
+
+Item
+id
+name
+width
+height
+price
+stock
+imageUrl
+createdAt
+
+Order
+id
+userId
+giftBoxId
+recipientName
+recipientPhone
+recipientAddress
+message
+totalPrice
+status
+createdAt
+
+OrderItem
+id
+orderId
+itemId
+quantity
+
+-------------------------------------
+
+ADMIN FEATURES
+
+Admin Dashboard:
+
+/admin/dashboard
+/admin/giftboxes
+/admin/items
+/admin/orders
+
+Admin capabilities:
+
+Create gift boxes
+Edit gift boxes
+Delete gift boxes
+
+Create items
+Edit items
+Delete items
+
+Manage inventory stock
+
+View all orders
+Update order status
+
+-------------------------------------
+
+ORDER STATUS
+
+PENDING
+PAID
+PACKING
+SHIPPED
+COMPLETED
+
+-------------------------------------
+
+USER FEATURES
+
+Users can:
+
+Browse gift boxes
+Browse items
+Select a gift box
+Add items into the box
+Remove items from the box
+
+The system must display:
+
+Total used space
+Remaining space
+Usage percentage
+
+Users then:
+
+Enter recipient name
+Enter recipient phone
+Enter delivery address
+Write a custom gift message
+
+Then place the order.
+
+-------------------------------------
+
+GIFT BOX FITTING VALIDATION
+
+EEach gift box has:
+
+width
+length
+height
+
+Each item has:
+
+width
+length
+height
+
+Calculate:
+
+giftBoxVolume = width × height
+
+totalItemVolume =
+sum(item width × item height x item length× quantity)
+
+Validation rule:
+
+totalItemVolume must NOT exceed giftBoxVolume
+
+If exceeded:
+
+Disable checkout
+Display warning message
+
+Backend must also validate this rule before saving order.
+
+-------------------------------------
+
+SHOPPING CART SYSTEM
+
+Implement a cart system where users can:
+
+Add items
+Remove items
+Adjust quantities
+Clear cart
+
+Cart state should persist using local storage.
+
+-------------------------------------
+
+USER INTERFACE PAGES
+
+Public Pages
+
+Home
+Login
+Register
+
+User Pages
+
+Gift Box Catalog
+Item Catalog
+Customize Gift Box Page
+Cart Page
+Checkout Page
+Order History Page
+
+Admin Pages
+
+Admin Dashboard
+Gift Box Management
+Item Management
+Order Management
+
+-------------------------------------
+
+UI REQUIREMENTS
+
+Use modern SaaS style UI.
+
+Use shadcn/ui components:
+
+Card
+Table
+Dialog
+Form
+Button
+Toast
+Input
+Dropdown
+
+Design requirements:
+
+Responsive
+Mobile friendly
+Clean layout
+Loading skeletons
+Error states
+
+-------------------------------------
+
+API ENDPOINTS
+
+Create REST APIs for:
+
+Authentication
+Gift boxes
+Items
+Cart
+Orders
+
+Implement:
+
+Input validation
+Error handling
+Authentication middleware
+Proper HTTP status codes
+
+-------------------------------------
+
+SEED DATA
+
+Generate seed data:
+
+3 gift boxes
+12 items
+1 admin account
+3 test users
+
+-------------------------------------
+
+SECURITY
+
+Hash passwords
+Validate all backend inputs
+Protect admin routes
+
+-------------------------------------
+
+README FILE
+
+Generate README.md that explains:
+
+Project setup
+Environment variables
+Database migration
+Seed script
+Local development
+
+-------------------------------------
+
+FINAL REQUIREMENTS
+
+The project must run locally with:
+
+npm install
+npm run dev
+
+The system must include:
+
+Working database
+Basic admin panel
+Working order flow
+Gift box fitting validation

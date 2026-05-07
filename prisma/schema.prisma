@@ -1,0 +1,81 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PACKING
+  SHIPPED
+  COMPLETED
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String?
+  email     String    @unique
+  password  String
+  role      UserRole  @default(USER)
+  createdAt DateTime  @default(now())
+  orders    Order[]
+}
+
+model GiftBox {
+  id        String    @id @default(cuid())
+  name      String
+  width     Int
+  height    Int
+  length    Int
+  price     Float
+  imageUrl  String?
+  createdAt DateTime  @default(now())
+  orders    Order[]
+}
+
+model Item {
+  id        String    @id @default(cuid())
+  name      String
+  width     Int
+  height    Int
+  length    Int
+  price     Float
+  stock     Int
+  imageUrl  String?
+  createdAt DateTime  @default(now())
+  orderItems OrderItem[]
+}
+
+model Order {
+  id               String        @id @default(cuid())
+  user             User          @relation(fields: [userId], references: [id])
+  userId           String
+  giftBox          GiftBox       @relation(fields: [giftBoxId], references: [id])
+  giftBoxId        String
+  recipientName    String
+  recipientPhone   String
+  recipientAddress String
+  message          String?
+  totalPrice       Float
+  status           OrderStatus   @default(PENDING)
+  createdAt        DateTime      @default(now())
+  items            OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   String
+  item      Item    @relation(fields: [itemId], references: [id])
+  itemId    String
+  quantity  Int
+}
