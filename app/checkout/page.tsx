@@ -39,7 +39,7 @@ export default function CheckoutPage() {
       cart.items.map((cartItem) => ({
         ...cartItem,
         item: items.find((item) => item.id === cartItem.itemId),
-      })),
+      })).filter(cartItem => cartItem.item), // Filter out items that couldn't be found
     [cart.items, items]
   );
 
@@ -52,46 +52,70 @@ export default function CheckoutPage() {
   async function handleOrderSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus(null);
+    
     if (!session) {
       setStatus("Please sign in before placing an order. / 请先登录后下单。");
       return;
     }
+    
+    if (!session.user?.id) {
+      setStatus("Session error: User ID not found. Please sign in again. / 会话错误：找不到用户ID。请重新登录。");
+      return;
+    }
+    
     if (!giftBox) {
       setStatus("Please select a gift box first. / 请先选择礼盒。");
       return;
     }
+    
     if (cartItems.length === 0) {
       setStatus("Add at least one item to your cart before checking out. / 请先添加至少一个商品。");
       return;
     }
+    
     if (isOverCapacity) {
       setStatus("Your items exceed the box capacity. Adjust quantities or choose a larger box. / 商品超出礼盒容量。");
       return;
     }
-    setSubmitDisabled(true);
-
-    const response = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        recipientName,
-        recipientPhone,
-        recipientAddress,
-        message,
-        giftBoxId: giftBox.id,
-        items: cart.items,
-      }),
-    });
-
-    setSubmitDisabled(false);
-    if (!response.ok) {
-      const data = await response.json();
-      setStatus(data?.error || "Order placement failed. / 下单失败。");
+    
+    if (!recipientName.trim() || !recipientPhone.trim() || !recipientAddress.trim()) {
+      setStatus("Please fill in all required fields. / 请填写所有必需字段。");
       return;
     }
+    
+    setSubmitDisabled(true);
 
-    clearCart();
-    router.push("/orders");
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipientName: recipientName.trim(),
+          recipientPhone: recipientPhone.trim(),
+          recipientAddress: recipientAddress.trim(),
+          message: message.trim(),
+          giftBoxId: giftBox.id,
+          items: cart.items,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        console.error("Order API error:", data);
+        setStatus(data?.error || "Order placement failed. / 下单失败。");
+        setSubmitDisabled(false);
+        return;
+      }
+
+      const order = await response.json();
+      console.log("Order created:", order);
+      clearCart();
+      router.push("/orders");
+    } catch (error) {
+      console.error("Order submission error:", error);
+      setStatus(error instanceof Error ? error.message : "An unexpected error occurred. / 发生了意外错误。");
+      setSubmitDisabled(false);
+    }
   }
 
   return (

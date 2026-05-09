@@ -2,14 +2,25 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import type { Order } from "@/types/models";
 
 const statuses = ["PENDING", "PAID", "PACKING", "SHIPPED", "COMPLETED"] as const;
 
 export default function AdminOrdersPage() {
+  const { data: session, status: sessionStatus } = useSession();
+  const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (sessionStatus === "loading") return;
+    if (!session || session.user?.role !== "ADMIN") {
+      router.push("/");
+    }
+  }, [session, sessionStatus, router]);
 
   useEffect(() => {
     async function fetchOrders() {
@@ -38,6 +49,10 @@ export default function AdminOrdersPage() {
     }
     const updated = await res.json();
     setOrders((current) => current.map((order) => (order.id === updated.id ? updated : order)));
+  }
+
+  if (sessionStatus === "loading" || !session || session.user?.role !== "ADMIN") {
+    return null;
   }
 
   return (

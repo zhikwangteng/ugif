@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 type GiftBox = {
   id: string;
@@ -22,10 +24,19 @@ const initialForm = {
 };
 
 export default function AdminGiftBoxesPage() {
+  const { data: session, status: sessionStatus } = useSession();
+  const router = useRouter();
   const [giftboxes, setGiftboxes] = useState<GiftBox[]>([]);
   const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (sessionStatus === "loading") return;
+    if (!session || session.user?.role !== "ADMIN") {
+      router.push("/");
+    }
+  }, [session, sessionStatus, router]);
 
   const volume = useMemo(() => form.width * form.height * form.length, [form]);
 
@@ -86,9 +97,13 @@ export default function AdminGiftBoxesPage() {
     setGiftboxes((current) => current.filter((box) => box.id !== id));
   }
 
+  if (sessionStatus === "loading" || !session || session.user?.role !== "ADMIN") {
+    return null;
+  }
+
   return (
-    <main className="container py-16">
-      <div className="grid gap-8 lg:grid-cols-[1.3fr_0.7fr]">
+      <main className="container py-16">
+        <div className="grid gap-8 lg:grid-cols-[1.3fr_0.7fr]">
         <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
           <h1 className="text-3xl font-semibold mb-4">Gift Box Management / 礼盒管理</h1>
           <p className="mb-6 text-slate-600">Admin can create or update gift boxes with image and dimensions. / 管理员可以创建或更新带图片和尺寸的礼盒。</p>

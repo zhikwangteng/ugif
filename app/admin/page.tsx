@@ -1,6 +1,36 @@
+"use client";
+
 import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function AdminPage() {
+  const { data: session, status } = useSession();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (status === "loading") return;
+
+    if (!session || session.user?.role !== "ADMIN") {
+      router.push("/");
+    }
+  }, [session, status, router]);
+
+  if (status === "loading") {
+    return (
+      <main className="container py-16">
+        <div className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
+          <p className="text-slate-600">Loading / 加载中...</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!session || session.user?.role !== "ADMIN") {
+    return null;
+  }
+
   return (
     <main className="container py-16">
       <section className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">

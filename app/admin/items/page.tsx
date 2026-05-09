@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 type Item = {
   id: string;
@@ -24,10 +26,19 @@ const initialForm = {
 };
 
 export default function AdminItemsPage() {
+  const { data: session, status: sessionStatus } = useSession();
+  const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (sessionStatus === "loading") return;
+    if (!session || session.user?.role !== "ADMIN") {
+      router.push("/");
+    }
+  }, [session, sessionStatus, router]);
 
   useEffect(() => {
     fetchItems();
@@ -85,6 +96,10 @@ export default function AdminItemsPage() {
     if (!confirm("确定删除此商品？/ Delete this item?")) return;
     await fetch(`/api/items/${id}`, { method: "DELETE" });
     setItems((current) => current.filter((item) => item.id !== id));
+  }
+
+  if (sessionStatus === "loading" || !session || session.user?.role !== "ADMIN") {
+    return null;
   }
 
   return (
