@@ -85,38 +85,135 @@ npm install
 # Copy environment template
 cp .env.example .env.local
 
-# Edit .env.local with your database and NextAuth settings
-# Required variables:
-# - DATABASE_URL: PostgreSQL connection string
-# - NEXTAUTH_SECRET: Generate with: openssl rand -base64 32
-# - NEXTAUTH_URL: http://localhost:3000 (for local dev)
+# Edit .env.local with your database and NextAuth settings.
+# Do not commit .env.local to version control.
 ```
 
 **Example .env.local:**
 ```
-DATABASE_URL="postgresql://postgres:password@localhost:5432/ugift"
+DATABASE_URL="postgresql://postgres:<password>@localhost:5432/ugift?schema=public"
 NEXTAUTH_SECRET="your-generated-secret-key"
 NEXTAUTH_URL="http://localhost:3000"
 NEXT_PUBLIC_SITE_URL="http://localhost:3000"
 ```
 
+> Keep your `DATABASE_URL` and `NEXTAUTH_SECRET` private. `.env*` is already ignored by Git.
+
+##### Using pgAdmin
+If you use pgAdmin:
+1. Create or connect to a PostgreSQL server.
+2. In pgAdmin, create a database named `ugift`.
+3. Note the connection details: host, port, database, username, password.
+4. Use that connection string in `DATABASE_URL`.
+
+Example:
+```
+DATABASE_URL="postgresql://postgres:MyP%402003@localhost:5432/ugift?schema=public"
+```
+
+If your password includes special characters such as `@`, `:` or `/`, URL-encode them.
+For example, `Teng@2003` becomes `Teng%402003`.
+
+If you connect to a managed provider, include any SSL/query options your provider requires.
+
+##### Prisma CLI environment
+Prisma CLI reads `.env` by default, not `.env.local`.
+After creating `.env.local`, also copy it to `.env` so Prisma commands can read the same database connection:
+
+On macOS/Linux:
+```bash
+cp .env.local .env
+```
+
+On Windows PowerShell:
+```powershell
+copy .env.local .env
+```
+
+Then run:
+```bash
+npm run db:push
+npx prisma generate
+npm run seed
+```
+
+If you prefer, you can also set `DATABASE_URL` directly in your shell before running Prisma.
+
+> Admin login after seeding:
+> - Email: `admin@ugift.com`
+> - Password: `admin123`
+
 #### 4. Database Setup
 
-**Create and migrate database:**
+After `.env.local` is configured, sync the database schema:
 ```bash
 npm run db:push
 ```
 
-**Seed sample data:**
+If you changed the Prisma schema after first creating the database, also regenerate the Prisma client:
+```bash
+npx prisma generate
+```
+
+**Important:** Load sample data for development and testing:
 ```bash
 npm run seed
 ```
 
-This creates:
+If you get a runtime error like `PrismaClientKnownRequestError: column ... does not exist`, it means the database schema is out of sync with `prisma/schema.prisma`. In that case rerun:
+```bash
+npm run db:push
+npx prisma generate
+```
+
+> `npm run seed` is for development only. It deletes existing records and should never run on a production database.
+
+This seed script creates:
 - 1 admin account (admin@ugift.com / admin123)
 - 3 test user accounts (user1/2/3@ugift.com / user123)
 - 3 gift boxes (Small, Medium, Large)
 - 12 items (Chocolates, Tea, Candles, Wine, etc.)
+
+Without seeding, the app will have empty catalogs and you won't see any gift boxes or items.
+
+#### 5. Real startup data and production setup
+
+To use real data instead of seeded sample data:
+1. Provision a managed PostgreSQL database like Neon, Supabase, Azure Database for PostgreSQL, AWS RDS, or Railway.
+2. Create a database user with a strong password.
+3. Set `DATABASE_URL` in `.env.local` to the managed database connection string.
+4. Set a secure `NEXTAUTH_SECRET`:
+   ```bash
+   NEXTAUTH_SECRET="$(openssl rand -base64 32)"
+   ```
+5. Run Prisma to create the schema:
+   ```bash
+   npm run db:push
+   ```
+   or for a migration workflow:
+   ```bash
+   npx prisma migrate dev --name init
+   ```
+6. Do not run `npm run seed` against your real startup database.
+7. Load real catalog and inventory data using the admin dashboard, a CSV import script, or an external data migration process.
+
+#### 6. Production deployment
+
+In production, store secrets in your deployment platform and never commit them.
+For example, in Vercel set:
+```
+DATABASE_URL=your-production-postgresql-url
+NEXTAUTH_SECRET=your-production-secret
+NEXTAUTH_URL=https://your-domain.vercel.app
+NEXT_PUBLIC_SITE_URL=https://your-domain.vercel.app
+```
+
+Then deploy your schema:
+```bash
+npx prisma migrate deploy
+```
+
+Do not run the development seed script in production. Instead, import real data through admin tools or your own secure import pipeline.
 
 #### 5. Run Development Server
 ```bash

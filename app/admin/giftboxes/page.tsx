@@ -11,7 +11,8 @@ type GiftBox = {
   height: number;
   length: number;
   price: number;
-  imageUrl: string;
+  imageUrl?: string;
+  imageData?: string;
 };
 
 const initialForm = {
@@ -21,6 +22,7 @@ const initialForm = {
   length: 0,
   price: 0,
   imageUrl: "",
+  imageData: "",
 };
 
 export default function AdminGiftBoxesPage() {
@@ -52,6 +54,20 @@ export default function AdminGiftBoxesPage() {
 
   function updateField(key: keyof typeof form, value: string | number) {
     setForm((current) => ({ ...current, [key]: typeof value === "string" ? value : Number(value) }));
+  }
+
+  function handleImageFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setForm((current) => ({ ...current, imageData: reader.result as string, imageUrl: "" }));
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearImage() {
+    setForm((current) => ({ ...current, imageUrl: "", imageData: "" }));
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -88,6 +104,7 @@ export default function AdminGiftBoxesPage() {
       length: giftbox.length,
       price: giftbox.price,
       imageUrl: giftbox.imageUrl || "",
+      imageData: giftbox.imageData || "",
     });
   }
 
@@ -115,10 +132,23 @@ export default function AdminGiftBoxesPage() {
                 <input value={form.name} onChange={(e) => updateField("name", e.target.value)} className="mt-2 w-full rounded-2xl border border-slate-300 px-4 py-3" required />
               </label>
               <label className="block">
-                <span className="text-sm font-medium text-slate-700">Image URL / 图片链接</span>
-                <input value={form.imageUrl} onChange={(e) => updateField("imageUrl", e.target.value)} className="mt-2 w-full rounded-2xl border border-slate-300 px-4 py-3" placeholder="https://..." />
+                <span className="text-sm font-medium text-slate-700">Image file / 图片文件</span>
+                <input type="file" accept="image/*" onChange={handleImageFileChange} className="mt-2 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3" />
+                <p className="mt-2 text-xs text-slate-500">Upload an image to store it directly. This is the recommended way. / 上传图片并直接存储。推荐此方式。</p>
               </label>
             </div>
+            <label className="block">
+              <span className="text-sm font-medium text-slate-700">Image URL / 图片链接 (optional)</span>
+              <input value={form.imageUrl} onChange={(e) => updateField("imageUrl", e.target.value)} className="mt-2 w-full rounded-2xl border border-slate-300 px-4 py-3" placeholder="https://..." />
+              <p className="mt-2 text-xs text-slate-500">Optional fallback only. If you upload a file, you don’t need to add a URL. / 仅作为可选后备。上传图片后无需填写链接。</p>
+            </label>
+            {form.imageData || form.imageUrl ? (
+              <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-sm font-medium text-slate-700">Preview / 预览</p>
+                <img src={form.imageData || form.imageUrl} alt="Preview" className="mt-3 h-40 w-full rounded-3xl object-cover" />
+                <button type="button" onClick={clearImage} className="mt-4 rounded-2xl border border-slate-300 px-4 py-2 text-slate-900">Remove photo / 删除照片</button>
+              </div>
+            ) : null}
             <div className="grid gap-4 sm:grid-cols-3">
               <label className="block">
                 <span className="text-sm font-medium text-slate-700">Width / 宽</span>
@@ -155,7 +185,7 @@ export default function AdminGiftBoxesPage() {
             {giftboxes.map((box) => (
               <article key={box.id} className="rounded-3xl border border-slate-200 p-4">
                 <div className="flex gap-4">
-                  {box.imageUrl ? <img src={box.imageUrl} alt={box.name} className="h-24 w-24 rounded-2xl object-cover" /> : <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">No image</div>}
+                  {(box.imageData || box.imageUrl) ? <img src={box.imageData || box.imageUrl} alt={box.name} className="h-24 w-24 rounded-2xl object-cover" /> : <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">No image</div>}
                   <div className="flex-1">
                     <h3 className="text-lg font-semibold">{box.name}</h3>
                     <p className="text-sm text-slate-600">{box.width} × {box.height} × {box.length} / {box.price.toFixed(2)} USD</p>

@@ -8,6 +8,7 @@ export type GiftBox = {
   length: number;
   price: number;
   imageUrl?: string;
+  imageData?: string;
   createdAt?: string;
 };
 
@@ -20,6 +21,7 @@ export type Item = {
   price: number;
   stock: number;
   imageUrl?: string;
+  imageData?: string;
   createdAt?: string;
 };
 

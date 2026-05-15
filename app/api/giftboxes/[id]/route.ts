@@ -31,7 +31,7 @@ export async function PATCH(req: NextRequest) {
   if (!id) return NextResponse.json({ error: "Gift box id required" }, { status: 400 });
 
   const body = await req.json();
-  const { name, width, height, length, price, imageUrl } = body;
+  const { name, width, height, length, price, imageUrl, imageData } = body;
 
   const updated = await prisma.giftBox.update({
     where: { id },
@@ -42,6 +42,7 @@ export async function PATCH(req: NextRequest) {
       length: length ? Number(length) : undefined,
       price: price ? Number(price) : undefined,
       imageUrl: typeof imageUrl === "string" ? imageUrl.trim() : undefined,
+      imageData: typeof imageData === "string" ? (imageData || null) : undefined,
     },
   });
 

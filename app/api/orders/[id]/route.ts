@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { OrderStatus } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -66,7 +67,7 @@ export async function PATCH(req: NextRequest) {
 
   const updatedOrder = await prisma.order.update({
     where: { id },
-    data: { status },
+    data: { status: status as OrderStatus },
   });
 
   return NextResponse.json(updatedOrder);

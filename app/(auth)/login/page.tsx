@@ -34,19 +34,22 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="container py-16">
-      <section className="mx-auto max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-3xl font-semibold mb-4">Login / 登录</h1>
-        <p className="mb-6 text-slate-600">Use your account to access the UGift dashboard. / 使用您的账户访问 UGift。</p>
+    <main className="container py-24">
+      <section className="mx-auto max-w-xl rounded-[2rem] border border-slate-200 bg-white p-10 shadow-[0_30px_60px_rgba(15,23,42,0.08)]">
+        <div className="mb-10">
+          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">Welcome back</p>
+          <h1 className="mt-4 text-4xl font-semibold text-slate-950">Sign in to UGift</h1>
+          <p className="mt-4 text-slate-600">Access your custom gift boxes, order history, and checkout with confidence.</p>
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <label className="block">
             <span className="mb-2 block text-sm font-medium text-slate-700">Email / 邮箱</span>
             <input
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none focus:border-slate-900"
+              className="w-full rounded-[1.5rem] border border-slate-200 bg-slate-50 px-4 py-4 text-slate-950 outline-none transition focus:border-slate-900"
               required
             />
           </label>
@@ -57,24 +60,25 @@ export default function LoginPage() {
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none focus:border-slate-900"
+              className="w-full rounded-[1.5rem] border border-slate-200 bg-slate-50 px-4 py-4 text-slate-950 outline-none transition focus:border-slate-900"
               required
             />
           </label>
 
-          {error ? <p className="text-sm text-red-600">{error}</p> : null}
+          {error ? <p className="text-sm text-rose-600">{error}</p> : null}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-2xl bg-slate-900 px-4 py-3 text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-full bg-slate-950 px-6 py-4 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+            title="登录"
           >
             {loading ? "Signing in... / 登录中..." : "Sign in / 登录"}
           </button>
         </form>
 
-        <p className="mt-6 text-sm text-slate-600">
-          New to UGift? <Link href="/register" className="text-slate-900 font-semibold">Register / 注册</Link>
+        <p className="mt-8 text-sm text-slate-600">
+          New to UGift? <Link href="/register" className="font-semibold text-slate-950 hover:text-slate-700">Register / 注册</Link>
         </p>
       </section>
     </main>

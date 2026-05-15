@@ -38,6 +38,7 @@ model GiftBox {
   length    Int
   price     Float
   imageUrl  String?
+  imageData String?
   createdAt DateTime  @default(now())
   orders    Order[]
 }
@@ -51,6 +52,7 @@ model Item {
   price     Float
   stock     Int
   imageUrl  String?
+  imageData String?
   createdAt DateTime  @default(now())
   orderItems OrderItem[]
 }

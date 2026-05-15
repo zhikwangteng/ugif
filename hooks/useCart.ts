@@ -23,14 +23,17 @@ function saveCart(cart: CartState) {
 
 export function useCart() {
   const [cart, setCart] = useState<CartState>({ giftBoxId: null, items: [] });
+  const [cartLoaded, setCartLoaded] = useState(false);
 
   useEffect(() => {
     setCart(loadCart());
+    setCartLoaded(true);
   }, []);
 
   useEffect(() => {
+    if (!cartLoaded) return;
     saveCart(cart);
-  }, [cart]);
+  }, [cart, cartLoaded]);
 
   const itemCount = useMemo(() => cart.items.reduce((total, item) => total + item.quantity, 0), [cart.items]);
 

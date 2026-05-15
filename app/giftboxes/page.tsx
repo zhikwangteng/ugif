@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/hooks/useCart";
 import type { GiftBox } from "@/types/models";
 
@@ -9,33 +9,69 @@ export default function GiftBoxesPage() {
   const [giftBoxes, setGiftBoxes] = useState<GiftBox[]>([]);
   const [loading, setLoading] = useState(true);
   const { cart, setGiftBoxId } = useCart();
+  const router = useRouter();
 
   useEffect(() => {
-    async function fetchGiftBoxes() {
-      const res = await fetch("/api/giftboxes");
-      const data = await res.json();
-      setGiftBoxes(data);
-      setLoading(false);
+    async function parseJsonResponse(response: Response) {
+      const text = await response.text();
+      if (!response.ok) {
+        throw new Error(`Fetch failed (${response.status}): ${text || response.statusText}`);
+      }
+      if (!text) {
+        throw new Error(`Empty JSON response from ${response.url}`);
+      }
+      try {
+        return JSON.parse(text);
+      } catch (error) {
+        throw new Error(`Invalid JSON response from ${response.url}: ${text}`);
+      }
     }
+
+    async function fetchGiftBoxes() {
+      try {
+        const res = await fetch("/api/giftboxes");
+        const data = await parseJsonResponse(res);
+        setGiftBoxes(data);
+      } catch (error) {
+        console.error("Failed to load gift boxes:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
     fetchGiftBoxes();
   }, []);
 
   return (
-    <main className="container py-16">
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-semibold">Gift Boxes / 礼盒目录</h1>
-          <p className="mt-2 text-slate-600">Select a gift box before adding items to your order. / 先选择礼盒，再添加礼品。</p>
+    <main className="container py-20">
+      <div className="mb-12 rounded-[2rem] bg-white/90 p-10 shadow-[0_35px_80px_rgba(15,23,42,0.08)]">
+        <div className="grid gap-8 lg:grid-cols-[1.4fr_0.6fr] lg:items-center">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.35em] text-slate-500">Gift boxes</p>
+            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
+              Choose the perfect box for every celebration.
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">
+              Each gift box is crafted to present your items beautifully. Select a size and proceed to add items with confidence.
+            </p>
+          </div>
+          <div className="flex items-center justify-start lg:justify-end">
+            <button
+              onClick={() => router.push('/items')}
+              className={`inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white transition ${cart.giftBoxId ? 'bg-slate-950 hover:bg-slate-800' : 'bg-slate-400 cursor-not-allowed pointer-events-none'}`}
+              title="继续选择物品"
+              disabled={!cart.giftBoxId}
+            >
+              Continue to items
+            </button>
+          </div>
         </div>
-        <Link href="/items" className="rounded-full bg-slate-900 px-5 py-3 text-sm font-medium text-white hover:bg-slate-700">
-          Continue to items / 继续选商品
-        </Link>
       </div>
 
       {loading ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((index) => (
-            <div key={index} className="h-72 rounded-3xl border bg-slate-100 p-6" />
+            <div key={index} className="h-80 rounded-[2rem] bg-slate-100 p-6" />
           ))}
         </div>
       ) : (
@@ -43,20 +79,34 @@ export default function GiftBoxesPage() {
           {giftBoxes.map((box) => {
             const selected = cart.giftBoxId === box.id;
             return (
-              <article key={box.id} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="mb-4 h-48 overflow-hidden rounded-3xl bg-slate-100">
-                  {box.imageUrl ? <img src={box.imageUrl} alt={box.name} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-slate-500">No image</div>}
+              <article key={box.id} className="group rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] transition hover:-translate-y-1 hover:shadow-[0_25px_80px_rgba(15,23,42,0.12)]">
+                <div className="relative mb-6 overflow-hidden rounded-[1.75rem] bg-slate-100 shadow-inner">
+                  {(box.imageData || box.imageUrl) ? (
+                    <img src={box.imageData || box.imageUrl} alt={box.name} className="h-52 w-full object-cover transition duration-500 group-hover:scale-105" />
+                  ) : (
+                    <div className="flex h-52 items-center justify-center text-slate-500">No image</div>
+                  )}
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/70 to-transparent p-4 text-white">
+                    <p className="text-sm">{selected ? "Selected" : "Available"}</p>
+                  </div>
                 </div>
-                <h2 className="text-xl font-semibold mb-2">{box.name}</h2>
-                <p className="text-slate-600 mb-3">{box.width} × {box.height} × {box.length}</p>
-                <p className="text-slate-900 font-semibold mb-4">{box.price.toFixed(2)} USD</p>
-                <button
-                  type="button"
-                  onClick={() => setGiftBoxId(box.id)}
-                  className={`w-full rounded-2xl px-4 py-3 text-sm font-medium ${selected ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-900 hover:bg-slate-200"}`}
-                >
-                  {selected ? "Selected / 已选择" : "Select box / 选择礼盒"}
-                </button>
+                <div className="space-y-4">
+                  <div>
+                    <h2 className="text-2xl font-semibold text-slate-950">{box.name}</h2>
+                    <p className="mt-2 text-sm uppercase tracking-[0.18em] text-slate-500">{box.width} × {box.height} × {box.length} cm</p>
+                  </div>
+                  <div className="flex items-center justify-between gap-4">
+                    <p className="text-2xl font-semibold text-slate-950">${box.price.toFixed(2)}</p>
+                    <button
+                      type="button"
+                      onClick={() => setGiftBoxId(box.id)}
+                      className={`rounded-full px-5 py-3 text-sm font-semibold transition ${selected ? "bg-slate-950 text-white" : "border border-slate-300 bg-white text-slate-900 hover:bg-slate-100"}`}
+                      title={selected ? "已选择" : "选择"}
+                    >
+                      {selected ? "Selected" : "Select"}
+                    </button>
+                  </div>
+                </div>
               </article>
             );
           })}

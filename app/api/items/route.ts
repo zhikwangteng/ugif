@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json();
-  const { name, width, height, length, price, stock, imageUrl } = body;
+  const { name, width, height, length, price, stock, imageUrl, imageData } = body;
 
   if (!name || typeof name !== "string" || !width || !height || !length || !price || stock == null) {
     return NextResponse.json({ error: "Missing required item fields" }, { status: 400 });
@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
       price: Number(price),
       stock: Number(stock),
       imageUrl: imageUrl?.trim() || "",
+      imageData: typeof imageData === "string" && imageData ? imageData : null,
     },
   });
 

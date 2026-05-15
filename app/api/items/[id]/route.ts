@@ -31,7 +31,7 @@ export async function PATCH(req: NextRequest) {
   if (!id) return NextResponse.json({ error: "Item id required" }, { status: 400 });
 
   const body = await req.json();
-  const { name, width, height, length, price, stock, imageUrl } = body;
+  const { name, width, height, length, price, stock, imageUrl, imageData } = body;
 
   const updated = await prisma.item.update({
     where: { id },
@@ -43,6 +43,7 @@ export async function PATCH(req: NextRequest) {
       price: price ? Number(price) : undefined,
       stock: stock != null ? Number(stock) : undefined,
       imageUrl: typeof imageUrl === "string" ? imageUrl.trim() : undefined,
+      imageData: typeof imageData === "string" ? (imageData || null) : undefined,
     },
   });
 

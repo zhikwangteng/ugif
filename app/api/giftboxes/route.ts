@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json();
-  const { name, width, height, length, price, imageUrl } = body;
+  const { name, width, height, length, price, imageUrl, imageData } = body;
 
   if (!name || typeof name !== "string" || !width || !height || !length || !price) {
     return NextResponse.json({ error: "Missing required gift box fields" }, { status: 400 });
@@ -37,6 +37,7 @@ export async function POST(req: NextRequest) {
       length: Number(length),
       price: Number(price),
       imageUrl: imageUrl?.trim() || "",
+      imageData: typeof imageData === "string" && imageData ? imageData : null,
     },
   });
 
